@@ -6,13 +6,14 @@ plugins {
 android {
     namespace = "fr.raphaub.modecoucher"
     compileSdk = 35
+    buildToolsVersion = "35.0.0"
 
     defaultConfig {
         applicationId = "fr.raphaub.modecoucher"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 8
+        versionName = "0.5.3"
     }
 
     compileOptions {

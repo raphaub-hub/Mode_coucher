@@ -1,4 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Mode coucher</string>
+    <string name="tile_label">Coucher</string>
+    <string name="settings_description">Essaie d’ouvrir directement Mode coucher avec les deux activités confirmées sur ton realme.</string>
+    <string name="open_settings">Ouvrir Mode coucher</string>
+    <string name="pause_title">Pause 30 minutes</string>
+    <string name="pause_description">Après ton appui, l’application ouvre Mode coucher et le service recherche uniquement le libellé exact « Mettre en pause 30 min » pendant 30 secondes. Il clique au maximum une fois. Aucun texte affiché n’est enregistré ou transmis ; seul un diagnostic technique local (états des nœuds et longueurs de texte) est conservé. Tu dois activer le service toi-même dans les réglages Android.</string>
+    <string name="pause_service_label">Pause 30 min – Mode coucher</string>
+    <string name="pause_tile_label">Pause 30 min</string>
+    <string name="accessibility_service_description">Après un appui explicite sur Pause 30 min, recherche pendant 30 secondes le bouton exact « Mettre en pause 30 min » dans Digital Wellbeing et clique au maximum une fois. Ne conserve ni ne transmet le texte affiché ; seul un diagnostic technique local est conservé.</string>
+    <string name="open_accessibility_settings">Ouvrir les réglages d’accessibilité</string>
+    <string name="pause_30_action">Mettre en pause 30 min</string>
+    <string name="accessibility_enabled">Service d’accessibilité activé.</string>
+    <string name="accessibility_disabled">Service d’accessibilité désactivé. Activez « Pause 30 min – Mode coucher » dans les réglages Android.</string>
+    <string name="pause_service_required">Activez d’abord « Pause 30 min – Mode coucher » dans les réglages d’accessibilité.</string>
+    <string name="accessibility_settings_error">Impossible d’ouvrir les réglages d’accessibilité.</string>
+    <string name="pause_status_idle">Aucune demande de pause en cours.</string>
+    <string name="pause_status_pending">Recherche du bouton pendant 30 secondes maximum…</string>
+    <string name="pause_status_clicked">Commande de pause envoyée. Vérifiez l’état affiché ; le mode doit reprendre automatiquement après 30 minutes.</string>
+    <string name="pause_status_error">Le bouton n’a pas pu être activé. Réessayez depuis l’écran Mode coucher.</string>
+    <string name="pause_status_expired">Aucun bouton cliquable trouvé dans les 30 secondes. Consultez le diagnostic pause ci-dessous.</string>
+    <string name="pause_diagnostic_placeholder">Le diagnostic technique de la dernière tentative apparaîtra ici.</string>
+    <string name="copy_pause_diagnostic">Copier le diagnostic pause</string>
+    <string name="destinations_title">Directions à essayer</string>
+    <string name="destinations_description">Touche une activité pour l’ouvrir. Note celle qui affiche Mode coucher, puis reviens ici pour tester les autres. Seules les activités exportées et sans permission spéciale sont proposées.</string>
+    <string name="destinations_empty">Aucune activité Bien-être numérique exportée ne correspond aux mots-clés du diagnostic.</string>
+    <string name="last_tested_destination">Dernier essai : %1$s</string>
+    <string name="destination_open_error">Impossible d’ouvrir %1$s</string>
+    <string name="diagnostic_title">Diagnostic technique</string>
+    <string name="diagnostic_description">Copie les noms techniques des activités Bien-être numérique visibles sur ton téléphone. Le bouton de la section Pause copie séparément le diagnostic technique local, sans le texte affiché à l’écran.</string>
+    <string name="copy_diagnostic">Copier le diagnostic</string>
+    <string name="diagnostic_copied">Diagnostic copié dans le presse-papiers</string>
+    <string name="diagnostic_placeholder">Le diagnostic apparaîtra ici.</string>
+    <string name="add_tile_title">Ajouter les tuiles</string>
+    <string name="add_tile_steps">Ouvrez les réglages rapides, touchez le crayon, puis ajoutez « Coucher » pour le raccourci et « Pause 30 min » pour la pause.</string>
+    <string name="shortcut_limit">La tuile Coucher ouvre Mode coucher. La tuile Pause 30 min nécessite le service d’accessibilité et envoie une seule commande de pause ; elle ne désactive pas définitivement le mode.</string>
 </resources>
