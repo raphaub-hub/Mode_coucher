@@ -19,30 +19,15 @@ class Pause30AccessibilityService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
-        Pause30Store.pendingRequest(this)?.let(::scheduleExpiration)
+        val request = Pause30Store.pendingRequest(this) ?: return
+        scheduleExpiration(request)
+        tryPause(request)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (event?.packageName?.toString() != WELLBEING_PACKAGE) return
         val request = Pause30Store.pendingRequest(this) ?: return
         scheduleExpiration(request)
-        val root = rootInActiveWindow ?: return
-        if (root.packageName?.toString() != WELLBEING_PACKAGE) return
-        val node = findPauseNode(root) ?: return
-        val clickable = findClickableAncestor(node) ?: return
-        if (!Pause30Store.claim(this, request.id)) return
-        val clicked = try {
-            clickable.performAction(AccessibilityNodeInfo.ACTION_CLICK)
-        } catch (_: IllegalStateException) {
-            false
-        } catch (_: SecurityException) {
-            false
-        }
-        Pause30Store.complete(
-            this,
-            request.id,
-            if (clicked) PauseStatus.CLICKED else PauseStatus.ERROR
-        )
+        tryPause(request)
     }
 
     override fun onInterrupt() = Unit
@@ -50,6 +35,30 @@ class Pause30AccessibilityService : AccessibilityService() {
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
         super.onDestroy()
+    }
+
+    private fun tryPause(request: PauseRequest) {
+        val clickable = try {
+            val root = rootInActiveWindow
+            if (root == null || root.packageName?.toString() != WELLBEING_PACKAGE) {
+                null
+            } else {
+                findPauseNode(root)?.let(::findClickableAncestor)
+            }
+        } catch (_: RuntimeException) {
+            null
+        } ?: return
+        if (!Pause30Store.claim(this, request.id)) return
+        val clicked = try {
+            clickable.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        } catch (_: RuntimeException) {
+            false
+        }
+        Pause30Store.complete(
+            this,
+            request.id,
+            if (clicked) PauseStatus.CLICKED else PauseStatus.ERROR
+        )
     }
 
     private fun scheduleExpiration(request: PauseRequest) {
@@ -66,8 +75,8 @@ class Pause30AccessibilityService : AccessibilityService() {
         return candidates.firstOrNull { node ->
             node.isVisibleToUser && node.isEnabled &&
                 node.packageName?.toString() == WELLBEING_PACKAGE &&
-                (node.text?.toString()?.trim() == PAUSE_LABEL ||
-                    node.contentDescription?.toString()?.trim() == PAUSE_LABEL)
+                (node.text.normalized() == PAUSE_LABEL ||
+                    node.contentDescription.normalized() == PAUSE_LABEL)
         }
     }
 
@@ -76,8 +85,9 @@ class Pause30AccessibilityService : AccessibilityService() {
         var depth = 0
         while (depth < 6) {
             val candidate = current ?: return null
+            val packageName = candidate.packageName?.toString()
             if (candidate.isClickable && candidate.isEnabled && candidate.isVisibleToUser &&
-                candidate.packageName?.toString() == WELLBEING_PACKAGE
+                (packageName == null || packageName == WELLBEING_PACKAGE)
             ) {
                 return candidate
             }
@@ -86,6 +96,9 @@ class Pause30AccessibilityService : AccessibilityService() {
         }
         return null
     }
+
+    private fun CharSequence?.normalized(): String =
+        this?.toString()?.replace('\u00A0', ' ')?.trim().orEmpty()
 
     private companion object {
         const val PAUSE_LABEL = "Mettre en pause 30 min"

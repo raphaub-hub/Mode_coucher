@@ -27,9 +27,9 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ## Fonctionnement et confidentialité de la pause
 
-La pause utilise un `AccessibilityService` parce qu’aucune commande publique documentée n’a été trouvée pour cliquer sur le bouton système. Le service ne consulte le contenu de la fenêtre qu’après une demande explicite et seulement si l’événement et la fenêtre active appartiennent à `com.google.android.apps.wellbeing`.
+La pause utilise un `AccessibilityService` parce qu’aucune commande publique documentée n’a été trouvée pour cliquer sur le bouton système. La configuration système limite les événements à `com.google.android.apps.wellbeing`. Le service ne consulte le contenu de la fenêtre qu’après une demande explicite et seulement si la fenêtre active appartient à ce package.
 
-Une demande expire après 30 secondes. Le service recherche le libellé exact `Mettre en pause 30 min`, vérifie que le nœud est visible et activé, puis clique au maximum une fois sur le nœud ou son parent cliquable. Les autres packages, les autres libellés et les nœuds protégés par une permission sont ignorés. Seuls un identifiant de demande, son horodatage et un état technique sont conservés localement ; aucun contenu d’écran, journal ou donnée d’utilisation n’est collecté ou transmis.
+Une demande expire après 30 secondes. Le service recherche le libellé exact `Mettre en pause 30 min` (espaces insécables normalisés), vérifie que le nœud est visible et activé, puis clique au maximum une fois sur le nœud ou son parent cliquable. Les autres packages, les autres libellés et les nœuds protégés par une permission sont ignorés. Les nœuds invalidés pendant une transition sont ignorés sans faire planter le service. Seuls un identifiant de demande, son horodatage et un état technique sont conservés localement ; aucun contenu d’écran, journal ou donnée d’utilisation n’est collecté ou transmis.
 
 L’activation du service doit être faite manuellement dans les réglages Android. L’application affiche cette divulgation avant l’activation. Ce prototype doit être testé sur l’appareil, car la hiérarchie d’accessibilité de Digital Wellbeing peut varier selon sa version.
 
