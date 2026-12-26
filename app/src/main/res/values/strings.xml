@@ -4,7 +4,12 @@
     <string name="tile_label">Coucher</string>
     <string name="settings_description">Essaie d’ouvrir directement Bien-être numérique, où se trouve Mode coucher.</string>
     <string name="open_settings">Ouvrir Bien-être numérique</string>
-    <string name="diagnostic_title">Diagnostic ColorOS</string>
+    <string name="destinations_title">Directions à essayer</string>
+    <string name="destinations_description">Touche une activité pour l’ouvrir. Note celle qui affiche Mode coucher, puis reviens ici pour tester les autres. Seules les activités exportées et sans permission spéciale sont proposées.</string>
+    <string name="destinations_empty">Aucune activité Bien-être numérique exportée ne correspond aux mots-clés du diagnostic.</string>
+    <string name="last_tested_destination">Dernier essai : %1$s</string>
+    <string name="destination_open_error">Impossible d’ouvrir %1$s</string>
+    <string name="diagnostic_title">Diagnostic technique</string>
     <string name="diagnostic_description">Copie les noms techniques des activités Bien-être numérique visibles sur ton téléphone. Aucune donnée d’utilisation n’est collectée.</string>
     <string name="copy_diagnostic">Copier le diagnostic</string>
     <string name="diagnostic_copied">Diagnostic copié dans le presse-papiers</string>
