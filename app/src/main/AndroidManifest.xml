@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <queries>
+        <package android:name="com.google.android.apps.wellbeing" />
         <intent>
             <action android:name="android.settings.DIGITAL_WELLBEING_SETTINGS" />
         </intent>

@@ -2,9 +2,14 @@
 <resources>
     <string name="app_name">Mode coucher</string>
     <string name="tile_label">Coucher</string>
-    <string name="settings_description">Ouvre les réglages Bien-être numérique pour accéder au mode coucher.</string>
-    <string name="open_settings">Ouvrir les réglages</string>
+    <string name="settings_description">Essaie d’ouvrir directement Bien-être numérique, où se trouve Mode coucher.</string>
+    <string name="open_settings">Ouvrir Bien-être numérique</string>
+    <string name="diagnostic_title">Diagnostic ColorOS</string>
+    <string name="diagnostic_description">Copie les noms techniques des activités Bien-être numérique visibles sur ton téléphone. Aucune donnée d’utilisation n’est collectée.</string>
+    <string name="copy_diagnostic">Copier le diagnostic</string>
+    <string name="diagnostic_copied">Diagnostic copié dans le presse-papiers</string>
+    <string name="diagnostic_placeholder">Le diagnostic apparaîtra ici.</string>
     <string name="add_tile_title">Ajouter la tuile</string>
     <string name="add_tile_steps">Ouvrez les réglages rapides, touchez le crayon, puis ajoutez « Coucher ».</string>
-    <string name="shortcut_limit">Cette tuile ouvre uniquement les réglages : elle ne désactive pas le mode coucher. Si ColorOS ne reconnaît pas le raccourci, les paramètres généraux s’ouvrent à la place.</string>
+    <string name="shortcut_limit">La tuile ouvre uniquement un écran de réglages : elle ne désactive pas le mode coucher. L’accès direct à Mode coucher dépend de l’activité exposée par ColorOS.</string>
 </resources>
