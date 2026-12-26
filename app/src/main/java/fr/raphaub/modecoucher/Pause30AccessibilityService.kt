@@ -9,6 +9,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 class Pause30AccessibilityService : AccessibilityService() {
     private val handler = Handler(Looper.getMainLooper())
     private var expirationRequestId: String? = null
+    private var retryRequestId: String? = null
     private val expirationRunnable = object : Runnable {
         override fun run() {
             val requestId = expirationRequestId ?: return
@@ -16,17 +17,36 @@ class Pause30AccessibilityService : AccessibilityService() {
             expirationRequestId = null
         }
     }
+    private val retryRunnable = object : Runnable {
+        override fun run() {
+            val requestId = retryRequestId ?: return
+            val request = Pause30Store.pendingRequest(this@Pause30AccessibilityService)
+            if (request == null || request.id != requestId) {
+                retryRequestId = null
+                return
+            }
+            tryPause(request)
+            val pending = Pause30Store.pendingRequest(this@Pause30AccessibilityService)
+            if (pending?.id == requestId) {
+                handler.postDelayed(this, RETRY_INTERVAL_MS)
+            } else {
+                retryRequestId = null
+            }
+        }
+    }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         val request = Pause30Store.pendingRequest(this) ?: return
         scheduleExpiration(request)
+        scheduleRetry(request)
         tryPause(request)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val request = Pause30Store.pendingRequest(this) ?: return
         scheduleExpiration(request)
+        scheduleRetry(request)
         tryPause(request)
     }
 
@@ -64,26 +84,38 @@ class Pause30AccessibilityService : AccessibilityService() {
     private fun scheduleExpiration(request: PauseRequest) {
         if (expirationRequestId == request.id) return
         expirationRequestId = request.id
-        handler.removeCallbacksAndMessages(null)
+        handler.removeCallbacks(expirationRunnable)
         val delay = (request.createdAt + Pause30Store.TIMEOUT_MS - System.currentTimeMillis())
             .coerceAtLeast(0L)
         handler.postDelayed(expirationRunnable, delay)
     }
 
-    private fun findPauseNode(root: AccessibilityNodeInfo): AccessibilityNodeInfo? {
-        val candidates = root.findAccessibilityNodeInfosByText(PAUSE_LABEL) ?: return null
-        return candidates.firstOrNull { node ->
-            node.isVisibleToUser && node.isEnabled &&
-                node.packageName?.toString() == WELLBEING_PACKAGE &&
-                (node.text.normalized() == PAUSE_LABEL ||
-                    node.contentDescription.normalized() == PAUSE_LABEL)
-        }
+    private fun scheduleRetry(request: PauseRequest) {
+        if (retryRequestId == request.id) return
+        retryRequestId = request.id
+        handler.removeCallbacks(retryRunnable)
+        handler.postDelayed(retryRunnable, RETRY_INTERVAL_MS)
     }
+
+    @Suppress("DEPRECATION")
+    private fun findPauseNode(root: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+        if (root.isVisibleToUser && root.hasPauseLabel()) return root
+        for (index in 0 until root.childCount) {
+            val child = root.getChild(index) ?: continue
+            val match = findPauseNode(child)
+            if (match != null) return match
+            child.recycle()
+        }
+        return null
+    }
+
+    private fun AccessibilityNodeInfo.hasPauseLabel(): Boolean =
+        text.normalized() == PAUSE_LABEL || contentDescription.normalized() == PAUSE_LABEL
 
     private fun findClickableAncestor(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
         var current: AccessibilityNodeInfo? = node
         var depth = 0
-        while (depth < 6) {
+        while (depth < 12) {
             val candidate = current ?: return null
             val packageName = candidate.packageName?.toString()
             if (candidate.isClickable && candidate.isEnabled && candidate.isVisibleToUser &&
@@ -98,9 +130,11 @@ class Pause30AccessibilityService : AccessibilityService() {
     }
 
     private fun CharSequence?.normalized(): String =
-        this?.toString()?.replace('\u00A0', ' ')?.trim().orEmpty()
+        this?.toString()?.replace(WHITESPACE_REGEX, " ")?.trim().orEmpty()
 
     private companion object {
         const val PAUSE_LABEL = "Mettre en pause 30 min"
+        const val RETRY_INTERVAL_MS = 500L
+        val WHITESPACE_REGEX = Regex("[\\s\\u00A0\\u2007\\u202F]+")
     }
 }

@@ -19,7 +19,7 @@
     <string name="pause_status_pending">Recherche du bouton pendant 30 secondes maximum…</string>
     <string name="pause_status_clicked">Commande de pause envoyée. Vérifiez l’état affiché ; le mode doit reprendre automatiquement après 30 minutes.</string>
     <string name="pause_status_error">Le bouton n’a pas pu être activé. Réessayez depuis l’écran Mode coucher.</string>
-    <string name="pause_status_expired">Aucun bouton trouvé dans les 30 secondes. Ouvrez Mode coucher puis réessayez.</string>
+    <string name="pause_status_expired">Aucun bouton cliquable trouvé dans les 30 secondes. Ouvrez Mode coucher puis réessayez.</string>
     <string name="destinations_title">Directions à essayer</string>
     <string name="destinations_description">Touche une activité pour l’ouvrir. Note celle qui affiche Mode coucher, puis reviens ici pour tester les autres. Seules les activités exportées et sans permission spéciale sont proposées.</string>
     <string name="destinations_empty">Aucune activité Bien-être numérique exportée ne correspond aux mots-clés du diagnostic.</string>
