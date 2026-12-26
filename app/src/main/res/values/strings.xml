@@ -2,8 +2,8 @@
 <resources>
     <string name="app_name">Mode coucher</string>
     <string name="tile_label">Coucher</string>
-    <string name="settings_description">Essaie d’ouvrir directement Bien-être numérique, où se trouve Mode coucher.</string>
-    <string name="open_settings">Ouvrir Bien-être numérique</string>
+    <string name="settings_description">Essaie d’ouvrir directement Mode coucher avec les deux activités confirmées sur ton realme.</string>
+    <string name="open_settings">Ouvrir Mode coucher</string>
     <string name="destinations_title">Directions à essayer</string>
     <string name="destinations_description">Touche une activité pour l’ouvrir. Note celle qui affiche Mode coucher, puis reviens ici pour tester les autres. Seules les activités exportées et sans permission spéciale sont proposées.</string>
     <string name="destinations_empty">Aucune activité Bien-être numérique exportée ne correspond aux mots-clés du diagnostic.</string>
@@ -16,5 +16,5 @@
     <string name="diagnostic_placeholder">Le diagnostic apparaîtra ici.</string>
     <string name="add_tile_title">Ajouter la tuile</string>
     <string name="add_tile_steps">Ouvrez les réglages rapides, touchez le crayon, puis ajoutez « Coucher ».</string>
-    <string name="shortcut_limit">La tuile ouvre uniquement un écran de réglages : elle ne désactive pas le mode coucher. L’accès direct à Mode coucher dépend de l’activité exposée par ColorOS.</string>
+    <string name="shortcut_limit">La tuile essaie d’ouvrir directement Mode coucher avec les deux activités confirmées. Elle ne désactive pas encore le mode coucher.</string>
 </resources>
