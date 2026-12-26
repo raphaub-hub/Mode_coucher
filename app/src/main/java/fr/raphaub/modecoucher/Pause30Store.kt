@@ -19,10 +19,17 @@ internal data class PauseRequest(val id: String, val createdAt: Long)
 
 internal object Pause30Store {
     const val TIMEOUT_MS = 30_000L
+    internal const val KEY_REQUEST_ID = "request_id"
     private const val PREFS_NAME = "pause30"
-    private const val KEY_REQUEST_ID = "request_id"
     private const val KEY_CREATED_AT = "created_at"
     private const val KEY_STATUS = "status"
+    private const val KEY_DIAGNOSTIC = "diagnostic"
+    private const val KEY_WELLBEING_DIAGNOSTIC = "wellbeing_diagnostic"
+    private const val KEY_ATTEMPTS = "attempts"
+    private const val KEY_EVENTS = "events"
+    private const val KEY_LAST_EVENT_TYPE = "last_event_type"
+    private const val KEY_SERVICE_CONNECTED = "service_connected"
+    private const val KEY_SERVICE_HEARTBEAT = "service_heartbeat"
 
     @Synchronized
     fun newRequest(context: Context): PauseRequest {
@@ -31,6 +38,11 @@ internal object Pause30Store {
             .putString(KEY_REQUEST_ID, request.id)
             .putLong(KEY_CREATED_AT, request.createdAt)
             .putString(KEY_STATUS, PauseStatus.PENDING.name)
+            .putString(KEY_DIAGNOSTIC, "")
+            .putString(KEY_WELLBEING_DIAGNOSTIC, "")
+            .putInt(KEY_ATTEMPTS, 0)
+            .putInt(KEY_EVENTS, 0)
+            .putInt(KEY_LAST_EVENT_TYPE, -1)
             .apply()
         return request
     }
@@ -108,6 +120,69 @@ internal object Pause30Store {
         }
     }
 
+    fun recordServiceConnection(context: Context, connected: Boolean) {
+        preferences(context).edit()
+            .putBoolean(KEY_SERVICE_CONNECTED, connected)
+            .putLong(KEY_SERVICE_HEARTBEAT, System.currentTimeMillis())
+            .apply()
+    }
+
+    @Synchronized
+    fun recordEvent(context: Context, requestId: String, eventType: Int) {
+        val prefs = preferences(context)
+        if (prefs.getString(KEY_REQUEST_ID, null) != requestId) return
+        prefs.edit()
+            .putInt(KEY_EVENTS, prefs.getInt(KEY_EVENTS, 0) + 1)
+            .putInt(KEY_LAST_EVENT_TYPE, eventType)
+            .putLong(KEY_SERVICE_HEARTBEAT, System.currentTimeMillis())
+            .apply()
+    }
+
+    @Synchronized
+    fun recordAttempt(context: Context, requestId: String, diagnostic: String, fromWellbeing: Boolean) {
+        val prefs = preferences(context)
+        if (prefs.getString(KEY_REQUEST_ID, null) != requestId) return
+        val editor = prefs.edit()
+            .putInt(KEY_ATTEMPTS, prefs.getInt(KEY_ATTEMPTS, 0) + 1)
+            .putString(KEY_DIAGNOSTIC, diagnostic)
+            .putLong(KEY_SERVICE_HEARTBEAT, System.currentTimeMillis())
+        if (fromWellbeing) {
+            editor.putString(KEY_WELLBEING_DIAGNOSTIC, diagnostic)
+        }
+        editor.apply()
+    }
+
+    @Synchronized
+    fun diagnostic(context: Context): String {
+        val prefs = preferences(context)
+        val heartbeat = prefs.getLong(KEY_SERVICE_HEARTBEAT, 0L)
+        val heartbeatAge = if (heartbeat > 0L) {
+            (System.currentTimeMillis() - heartbeat).coerceAtLeast(0L) / 1_000L
+        } else {
+            -1L
+        }
+        val lastDiagnostic = prefs.getString(KEY_DIAGNOSTIC, "").orEmpty()
+        val wellbeingDiagnostic = prefs.getString(KEY_WELLBEING_DIAGNOSTIC, "").orEmpty()
+        val selectedDiagnostic = wellbeingDiagnostic.ifEmpty { lastDiagnostic }
+        val source = if (wellbeingDiagnostic.isNotEmpty()) "WELLBEING" else "DERNIERE_TENTATIVE"
+        return buildString {
+            append("Diagnostic pause :\n")
+            append("statut=").append(readStatus(prefs)).append('\n')
+            append("service_connecte_declare=").append(prefs.getBoolean(KEY_SERVICE_CONNECTED, false)).append('\n')
+            append("signal_recent=").append(heartbeat > 0L && heartbeatAge <= 15L).append('\n')
+            append("dernier_signal_secondes=").append(heartbeatAge).append('\n')
+            append("evenements=").append(prefs.getInt(KEY_EVENTS, 0)).append('\n')
+            append("type_dernier_evenement=").append(prefs.getInt(KEY_LAST_EVENT_TYPE, -1)).append('\n')
+            append("tentatives=").append(prefs.getInt(KEY_ATTEMPTS, 0)).append('\n')
+            append("source_diagnostic=").append(source).append('\n')
+            if (selectedDiagnostic.isEmpty()) {
+                append("dernier_resultat=AUCUN_ESSAI")
+            } else {
+                append(selectedDiagnostic)
+            }
+        }
+    }
+
     private fun updateStatus(
         context: Context,
         requestId: String,
@@ -144,6 +219,6 @@ internal object Pause30Store {
         return age < 0L || age >= TIMEOUT_MS
     }
 
-    private fun preferences(context: Context): SharedPreferences =
+    internal fun preferences(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 }

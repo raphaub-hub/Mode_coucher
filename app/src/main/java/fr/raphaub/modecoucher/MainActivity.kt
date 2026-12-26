@@ -16,12 +16,14 @@ import android.widget.Toast
 class MainActivity : Activity() {
     private lateinit var accessibilityStatus: TextView
     private lateinit var pauseStatus: TextView
+    private lateinit var pauseDiagnostic: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         accessibilityStatus = findViewById(R.id.accessibility_status)
         pauseStatus = findViewById(R.id.pause_status)
+        pauseDiagnostic = findViewById(R.id.pause_diagnostic)
         findViewById<Button>(R.id.open_settings).setOnClickListener {
             startActivity(settingsIntent(packageManager))
         }
@@ -30,6 +32,13 @@ class MainActivity : Activity() {
         }
         findViewById<Button>(R.id.pause_30_button).setOnClickListener {
             requestPause()
+        }
+        findViewById<Button>(R.id.copy_pause_diagnostic).setOnClickListener {
+            val diagnostic = Pause30Store.diagnostic(this)
+            pauseDiagnostic.text = diagnostic
+            val clipboard = getSystemService(ClipboardManager::class.java)
+            clipboard.setPrimaryClip(ClipData.newPlainText("Diagnostic pause", diagnostic))
+            Toast.makeText(this, R.string.diagnostic_copied, Toast.LENGTH_SHORT).show()
         }
         populateDestinations()
         val diagnosticOutput = findViewById<TextView>(R.id.diagnostic_output)
@@ -86,6 +95,7 @@ class MainActivity : Activity() {
             PauseStatus.ERROR -> getString(R.string.pause_status_error)
             PauseStatus.EXPIRED -> getString(R.string.pause_status_expired)
         }
+        pauseDiagnostic.text = Pause30Store.diagnostic(this)
     }
 
     private fun populateDestinations() {
