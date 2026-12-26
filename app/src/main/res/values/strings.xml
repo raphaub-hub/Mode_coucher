@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Mode coucher</string>
+    <string name="tile_label">Coucher</string>
+    <string name="settings_description">Ouvre les réglages Bien-être numérique pour accéder au mode coucher.</string>
+    <string name="open_settings">Ouvrir les réglages</string>
+    <string name="add_tile_title">Ajouter la tuile</string>
+    <string name="add_tile_steps">Ouvrez les réglages rapides, touchez le crayon, puis ajoutez « Coucher ».</string>
+    <string name="shortcut_limit">Cette tuile ouvre uniquement les réglages : elle ne désactive pas le mode coucher. Si ColorOS ne reconnaît pas le raccourci, les paramètres généraux s’ouvrent à la place.</string>
 </resources>
